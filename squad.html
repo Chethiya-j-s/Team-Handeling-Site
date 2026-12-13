@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROTA SPARK '27 | My Squad Pass</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="config.js"></script>
   <style>
@@ -18,139 +17,121 @@
       background: linear-gradient(180deg, #3b0a16 0%, #24060d 100%);
       border-bottom: 1px solid rgba(244, 63, 94, 0.18);
     }
-    .maroon-card {
-      background: linear-gradient(145deg, #2b0912 0%, #1f060c 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .pass-card {
+      background: linear-gradient(145deg, #2d0913 0%, #1d050b 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
     }
     .shine-btn {
-      position: relative;
-      overflow: hidden;
       background: linear-gradient(135deg, #881337 0%, #be123c 50%, #e11d48 100%);
-      box-shadow: 0 0 25px rgba(225, 29, 72, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-    }
-    .shine-btn::after {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -60%;
-      width: 40%;
-      height: 200%;
-      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.35), transparent);
-      transform: rotate(25deg);
-      animation: shimmer 3.5s infinite;
-    }
-    @keyframes shimmer {
-      0% { left: -60%; }
-      45%, 100% { left: 130%; }
+      box-shadow: 0 0 22px rgba(225, 29, 72, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Navbar & Hero Banner -->
-  <div>
-    <div class="bg-[#1a0409] border-b border-white/5">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center text-xs font-medium">
-        <span class="font-bold tracking-wider text-rose-200/80">ROTA SPARK '27</span>
-        <div class="flex items-center gap-3">
-          <a href="leaderboard.html" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-rose-100 border border-white/10 transition">
-            🏆 Leaderboard
-          </a>
-          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300/80 hover:text-white border border-rose-500/20 transition">
-            Logout
-          </button>
-        </div>
+  <!-- Top Navbar -->
+  <div class="bg-[#1a0409] border-b border-white/5">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3 text-xs font-medium">
+      <a href="index.html" class="font-bold tracking-wider text-rose-200/80 hover:text-white transition">ROTA SPARK '27</a>
+      <div class="flex items-center gap-2.5">
+        <a href="operatives.html" class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-rose-100 border border-white/10 transition">
+          👥 Operatives
+        </a>
+        <a href="leaderboard.html" class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-rose-100 border border-white/10 transition">
+          🏆 Leaderboard
+        </a>
+        <button onclick="logout()" class="px-3.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/25 transition">
+          Logout
+        </button>
       </div>
     </div>
-
-    <header class="hero-header py-8 px-4 text-center">
-      <p class="text-[10px] sm:text-xs font-semibold tracking-[0.28em] text-rose-200/70 uppercase mb-1.5">
-        ROTARACT CLUB OF UNIVERSITY OF MORATUWA
-      </p>
-      <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-white">
-        ROTA SPARK '27
-      </h1>
-    </header>
   </div>
 
+  <!-- Header -->
+  <header class="hero-header py-9 px-4 text-center">
+    <p class="text-[10px] font-semibold tracking-[0.28em] text-rose-200/60 uppercase mb-1.5">
+      ROTARACT CLUB OF UNIVERSITY OF MORATUWA
+    </p>
+    <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-white">
+      ROTA SPARK '27
+    </h1>
+  </header>
+
   <!-- Squad Pass Card -->
-  <main class="max-w-md w-full mx-auto px-4 py-8 my-auto">
-    <div id="passCard" class="maroon-card rounded-2xl overflow-hidden border-2 text-center">
+  <main class="max-w-md w-full mx-auto px-4 my-auto py-10">
+    <div id="passCard" class="pass-card rounded-3xl overflow-hidden border-2 transition-all duration-500">
       
-      <!-- Character Artwork Header -->
-      <div class="relative h-44 w-full bg-black/50 overflow-hidden">
-        <img id="teamImage" src="" alt="Team Banner"
+      <!-- Character Artwork Top Banner -->
+      <div class="relative h-64 w-full bg-black/60 overflow-hidden">
+        <img id="teamBannerImg" src="" alt="Squad Character"
           class="w-full h-full object-cover object-[50%_15%]"
-          onerror="this.style.display='none'; document.getElementById('teamFallbackIcon').style.display='flex';" />
-        <div id="teamFallbackIcon" class="hidden w-full h-full items-center justify-center text-6xl bg-black/40">🕷️</div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#1f060c] via-transparent to-transparent"></div>
-        <span class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase bg-black/75 text-rose-100 border border-white/15 backdrop-blur-md">
-          Official Squad Pass
+          onerror="this.style.display='none'; document.getElementById('fallbackEmoji').style.display='flex';" />
+        <div id="fallbackEmoji" class="hidden w-full h-full items-center justify-center text-7xl bg-black/50">🕷️</div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1d050b] via-transparent to-black/30"></div>
+        <span class="absolute top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-3.5 py-1 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase bg-black/75 text-white border border-white/15 backdrop-blur-md">
+          OFFICIAL SQUAD PASS
         </span>
       </div>
 
-      <!-- Pass Body -->
-      <div class="p-6 pt-3">
-        <h2 id="teamTitle" class="text-2xl sm:text-3xl font-black uppercase tracking-wide">TEAM SPIDER-MAN</h2>
-        <p id="teamTagline" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200/50 mt-1">With Great Power</p>
+      <!-- Pass Content -->
+      <div class="p-6 sm:p-7 text-center -mt-3 relative z-10">
+        <h2 id="teamTitle" class="text-2xl sm:text-3xl font-black uppercase tracking-wide mb-1">TEAM SPIDER-MAN</h2>
+        <p id="teamTagline" class="text-xs font-semibold tracking-[0.2em] text-rose-200/50 uppercase mb-6">WEB WARRIORS</p>
 
-        <div class="my-6 p-4 rounded-xl bg-[#140307]/90 border border-white/10 space-y-2.5 text-left">
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-xs uppercase tracking-wider text-rose-200/50">Operative</span>
-            <span id="userName" class="font-bold text-white">-</span>
+        <div class="bg-[#140307]/90 rounded-2xl p-4 border border-white/10 text-left space-y-3 mb-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-2.5">
+            <span class="text-[11px] uppercase tracking-wider text-rose-200/45">Operative</span>
+            <span id="userName" class="text-sm font-bold text-white">--</span>
           </div>
-          <div class="h-px bg-white/5"></div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-xs uppercase tracking-wider text-rose-200/50">Index ID</span>
-            <span id="userIndex" class="font-mono font-bold text-rose-300">-</span>
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] uppercase tracking-wider text-rose-200/45">Index ID</span>
+            <span id="userIndex" class="font-mono text-xs font-bold text-rose-200">--</span>
           </div>
         </div>
 
-        <p class="text-xs text-rose-200/50 mb-5">Take a screenshot of this pass for event check-in!</p>
+        <p class="text-[11px] text-rose-200/45 mb-5">Take a screenshot of this pass for event check-in!</p>
 
-        <a href="leaderboard.html"
-          class="shine-btn block w-full py-3.5 rounded-xl font-bold text-xs tracking-wider uppercase text-white transition active:scale-[0.98]">
-          View Live Leaderboard →
-        </a>
+        <div class="space-y-3">
+          <a href="leaderboard.html" class="shine-btn block w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white hover:brightness-110 transition">
+            VIEW LIVE LEADERBOARD →
+          </a>
+
+          <a href="operatives.html" class="block w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-rose-100 bg-white/5 hover:bg-white/10 border border-white/15 transition">
+            👥 VIEW ALL SQUAD MEMBERS →
+          </a>
+        </div>
       </div>
+
     </div>
   </main>
 
-  <footer class="text-center text-xs text-rose-200/30 py-4 border-t border-white/5">
+  <footer class="text-center text-xs text-rose-200/30 py-5 border-t border-white/5">
     Rotaract Club of University of Moratuwa • Rota Spark '27
   </footer>
 
   <script>
-    const userRaw = localStorage.getItem("rotaspark_current_user");
-    if (!userRaw) {
+    const sessionData = localStorage.getItem("rotaspark_user");
+    if (!sessionData) {
       window.location.href = "index.html";
-    }
+    } else {
+      const user = JSON.parse(sessionData);
+      const team = CONFIG.TEAMS[user.teamName] || CONFIG.TEAMS["Spider-Man"];
 
-    const user = JSON.parse(userRaw);
-    const teamInfo = CONFIG.TEAMS[user.teamName] || CONFIG.TEAMS["Spider-Man"];
+      document.getElementById("teamBannerImg").src = team.image;
+      document.getElementById("fallbackEmoji").textContent = team.icon;
+      document.getElementById("teamTitle").textContent = `TEAM ${team.shortName.toUpperCase()}`;
+      document.getElementById("teamTitle").style.color = team.color;
+      document.getElementById("teamTagline").textContent = team.tagline;
+      document.getElementById("userName").textContent = user.fullName;
+      document.getElementById("userIndex").textContent = user.indexNumber;
 
-    document.getElementById("userName").textContent = user.fullName;
-    document.getElementById("userIndex").textContent = user.indexNumber;
-    document.getElementById("teamTitle").textContent = teamInfo.name;
-    document.getElementById("teamTitle").style.color = teamInfo.color;
-    document.getElementById("teamTagline").textContent = teamInfo.tagline;
-    
-    document.getElementById("teamImage").src = teamInfo.image;
-    document.getElementById("teamFallbackIcon").textContent = teamInfo.icon;
-    
-    const card = document.getElementById("passCard");
-    card.style.borderColor = teamInfo.color;
-    card.style.boxShadow = `0 15px 50px ${teamInfo.bgGlow}`;
-
-    if (user.isNew) {
-      confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
-      user.isNew = false;
-      localStorage.setItem("rotaspark_current_user", JSON.stringify(user));
+      const card = document.getElementById("passCard");
+      card.style.borderColor = team.color;
+      card.style.boxShadow = `0 20px 55px rgba(0,0,0,0.75), 0 0 30px ${team.color}35`;
     }
 
     function logout() {
-      localStorage.removeItem("rotaspark_current_user");
+      localStorage.removeItem("rotaspark_user");
       window.location.href = "index.html";
     }
   </script>

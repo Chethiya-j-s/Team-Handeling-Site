@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control | Rota-Spark</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #07090e; color: #f8fafc; }
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+
+  <!-- Admin Login Gate -->
+  <div id="adminLoginGate" class="max-w-sm mx-auto mt-20 glass p-8 rounded-3xl text-center">
+    <div class="text-3xl mb-3">🔐</div>
+    <h1 class="font-display text-xl font-black mb-2">ORGANIZER ACCESS</h1>
+    <p class="text-xs text-slate-400 mb-6">Enter admin password to manage scores and registrations.</p>
+    <form id="adminAuthForm" class="space-y-4">
+      <input type="password" id="adminPassInput" placeholder="Admin Password" required
+        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-white focus:outline-none focus:border-red-500" />
+      <p id="authError" class="hidden text-xs text-red-400">Incorrect password!</p>
+      <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-500 transition">Unlock Dashboard</button>
+    </form>
+    <a href="index.html" class="inline-block mt-4 text-xs text-slate-500 hover:text-slate-300">← Back to Student Portal</a>
+  </div>
+
+  <!-- Admin Dashboard (Hidden until logged in) -->
+  <div id="adminDashboard" class="hidden max-w-5xl mx-auto">
+    <nav class="flex justify-between items-center py-3 px-5 glass rounded-2xl mb-8">
+      <span class="font-display font-black text-lg text-red-400">ROTA-SPARK ADMIN</span>
+      <div class="flex gap-3 text-xs font-semibold">
+        <a href="leaderboard.html" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300">View Leaderboard</a>
+        <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">Lock</button>
+      </div>
+    </nav>
+
+    <!-- Points Controller -->
+    <h2 class="font-display text-lg font-bold mb-4">MANAGE TEAM SCORES</h2>
+    <div id="scoreControls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10"></div>
+
+    <!-- All Registrations Table & Export -->
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="font-display text-lg font-bold">ALL REGISTRATIONS (<span id="totalCount">0</span>)</h2>
+      <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">
+        📥 Export CSV
+      </button>
+    </div>
+
+    <div class="glass rounded-2xl overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-900 text-xs uppercase text-slate-400">
+          <tr>
+            <th class="p-3.5">Time</th>
+            <th class="p-3.5">Index</th>
+            <th class="p-3.5">Full Name</th>
+            <th class="p-3.5">Assigned Team</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allMembers = [];
+    let currentScores = { "Spider-Man": 0, "Green Goblin": 0, "Venom": 0, "Doctor Octopus": 0 };
+
+    if (sessionStorage.getItem("rotaspark_admin_auth") === "true") {
+      showDashboard();
+    }
+
+    document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === CONFIG.ADMIN_PASSWORD) {
+        sessionStorage.setItem("rotaspark_admin_auth", "true");
+        showDashboard();
+      } else {
+        document.getElementById("authError").classList.remove("hidden");
+      }
+    });
+
+    function adminLogout() {
+      sessionStorage.removeItem("rotaspark_admin_auth");
+      location.reload();
+    }
+
+    async function showDashboard() {
+      document.getElementById("adminLoginGate").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      await fetchAdminData();
+    }
+
+    async function fetchAdminData() {
+      if (CONFIG.GOOGLE_SCRIPT_URL) {
+        try {
+          const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL);
+          const data = await res.json();
+          allMembers = data.members || [];
+          currentScores = data.scores || currentScores;
+        } catch (err) { console.error(err); }
+      } else {
+        allMembers = JSON.parse(localStorage.getItem("rotaspark_local_db") || "[]");
+        currentScores = JSON.parse(localStorage.getItem("rotaspark_local_scores") || JSON.stringify(currentScores));
+      }
+      renderAdminUI();
+    }
+
+    function renderAdminUI() {
+      document.getElementById("totalCount").textContent = allMembers.length;
+
+      // Render Score Controls
+      const controls = document.getElementById("scoreControls");
+      controls.innerHTML = Object.keys(CONFIG.TEAMS).map(key => {
+        const t = CONFIG.TEAMS[key];
+        const count = allMembers.filter(m => m.teamName === key).length;
+        return `
+          <div class="glass p-5 rounded-2xl border-t-4" style="border-top-color: ${t.color}">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-2xl">${t.icon}</span>
+              <span class="text-xs text-slate-400">${count} members</span>
+            </div>
+            <h3 class="font-bold text-sm" style="color: ${t.color}">${t.shortName}</h3>
+            <div class="font-display text-3xl font-black my-3">${currentScores[key] || 0} <span class="text-xs font-normal text-slate-400">pts</span></div>
+            <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+              <button onclick="updatePoints('${key}', 10)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">+10</button>
+              <button onclick="updatePoints('${key}', 50)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">+50</button>
+              <button onclick="updatePoints('${key}', -10)" class="py-2 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30">-10</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Table
+      const tbody = document.getElementById("adminTableBody");
+      tbody.innerHTML = [...allMembers].reverse().map(m => `
+        <tr>
+          <td class="p-3.5 text-xs text-slate-400">${m.timestamp || "-"}</td>
+          <td class="p-3.5 font-mono text-xs text-sky-400">${m.indexNumber}</td>
+          <td class="p-3.5 font-medium">${m.fullName}</td>
+          <td class="p-3.5 font-bold">${m.teamName}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function updatePoints(teamName, delta) {
+      currentScores[teamName] = (currentScores[teamName] || 0) + delta;
+      renderAdminUI();
+
+      if (CONFIG.GOOGLE_SCRIPT_URL) {
+        await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "updateScore", teamName: teamName, pointsDelta: delta })
+        });
+      } else {
+        localStorage.setItem("rotaspark_local_scores", JSON.stringify(currentScores));
+      }
+    }
+
+    function exportCSV() {
+      let csv = "Timestamp,Index Number,Full Name,Assigned Team\n";
+      allMembers.forEach(m => {
+        csv += `"${m.timestamp || ""}","${m.indexNumber}","${m.fullName}","${m.teamName}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "RotaSpark_Registrations.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>

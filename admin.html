@@ -53,7 +53,7 @@
       </div>
       <p class="text-[10px] font-bold tracking-[0.25em] text-rose-300/60 uppercase mb-1">ROTA SPARK '27</p>
       <h1 class="text-xl font-black text-white mb-2">Organizer Access</h1>
-      <p class="text-xs text-rose-200/60 mb-6">Enter admin password to manage tests, scores, and squads.</p>
+      <p class="text-xs text-rose-200/60 mb-6">Enter admin password to manage tests, notes, scores, and squads.</p>
       
       <form id="adminAuthForm" class="space-y-4">
         <input type="password" id="adminPassInput" placeholder="Admin Password" required autocomplete="off"
@@ -99,7 +99,29 @@
         <div id="totalSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
       </section>
 
-      <!-- Section 2: Tests & Challenges Score Manager -->
+      <!-- Section 2: Organizer Notes & Reminders (Local Browser Storage Only) -->
+      <section>
+        <div class="mb-5">
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>📌</span> Organizer Notes & Reminders
+          </h2>
+          <p class="text-xs text-rose-200/50 mt-0.5">Quick notes saved locally on this browser (not sent to Google Sheets).</p>
+        </div>
+
+        <div class="maroon-card rounded-2xl p-5 sm:p-6 border border-white/10 space-y-5">
+          <form id="addNoteForm" class="flex flex-col sm:flex-row gap-3">
+            <textarea id="newNoteText" rows="2" required placeholder="Write a note here (e.g. 'Venom +10 bonus for best team cheer' or 'Round 2 starts at 3:30 PM')..."
+              class="flex-1 px-4 py-3 rounded-xl bg-[#140307] border border-white/15 text-xs sm:text-sm text-white placeholder-rose-200/35 focus:outline-none focus:border-rose-400 resize-none"></textarea>
+            <button type="submit" class="shine-btn px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white hover:brightness-110 transition sm:self-stretch flex items-center justify-center">
+              + Add Note
+            </button>
+          </form>
+
+          <div id="notesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Tests & Challenges Score Manager -->
       <section>
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <div>
@@ -123,7 +145,7 @@
         <div id="testsListContainer" class="space-y-5"></div>
       </section>
 
-      <!-- Section 3: 4 Separate Squad Roster Boxes -->
+      <!-- Section 4: 4 Separate Squad Roster Boxes -->
       <section>
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
           <div>
@@ -150,6 +172,7 @@
   <script>
     let allMembers = [];
     let allTests = [];
+    let allNotes = [];
     let currentScores = { "Spider-Man": 0, "Green Goblin": 0, "Venom": 0, "Doctor Octopus": 0 };
     let isUnlocked = false;
 
@@ -206,6 +229,8 @@
 
     async function fetchAdminData() {
       if (!isUnlocked) return;
+      allNotes = JSON.parse(localStorage.getItem("rotaspark_local_notes") || "[]");
+
       if (typeof CONFIG !== "undefined" && CONFIG.GOOGLE_SCRIPT_URL) {
         try {
           const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL);
@@ -225,6 +250,38 @@
         recalculateLocalTotals();
       }
       renderAdminUI();
+    }
+
+    // Add Note Handler (Local Browser Storage Only)
+    document.getElementById("addNoteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isUnlocked) return;
+      const input = document.getElementById("newNoteText");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const newNote = {
+        id: "NOTE_" + Date.now(),
+        timestamp: new Date().toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour12: true }),
+        text: text
+      };
+
+      allNotes.unshift(newNote);
+      input.value = "";
+      localStorage.setItem("rotaspark_local_notes", JSON.stringify(allNotes));
+      renderAdminUI();
+      flashSyncStatus("✓ Note Saved");
+    });
+
+    // Delete Note Handler (Local Browser Storage Only)
+    function removeNote(noteId) {
+      if (!isUnlocked) return;
+      if (!confirm("Delete this note?")) return;
+
+      allNotes = allNotes.filter(n => n.id !== noteId);
+      localStorage.setItem("rotaspark_local_notes", JSON.stringify(allNotes));
+      renderAdminUI();
+      flashSyncStatus("✓ Note Deleted");
     }
 
     // Add New Test Handler
@@ -301,6 +358,10 @@
       }
     }
 
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function renderAdminUI() {
       document.getElementById("totalCount").textContent = allMembers.length;
       const teamKeys = Object.keys(CONFIG.TEAMS);
@@ -333,7 +394,26 @@
         `;
       }).join("");
 
-      // 2. Render Individual Tests List
+      // 2. Render Notes List
+      const notesContainer = document.getElementById("notesListContainer");
+      if (allNotes.length === 0) {
+        notesContainer.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-rose-200/40">No notes added yet.</div>`;
+      } else {
+        notesContainer.innerHTML = allNotes.map(n => `
+          <div class="p-4 rounded-xl bg-[#140307]/90 border border-rose-500/20 flex justify-between items-start gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <p class="text-xs sm:text-sm text-rose-50 whitespace-pre-wrap break-words leading-relaxed">${escapeHTML(n.text)}</p>
+              <p class="text-[10px] text-rose-200/45 font-mono">${n.timestamp || ""}</p>
+            </div>
+            <button onclick="removeNote('${n.id}')" title="Delete Note"
+              class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/25 transition shrink-0">
+              🗑️
+            </button>
+          </div>
+        `).join("");
+      }
+
+      // 3. Render Individual Tests List
       const testsContainer = document.getElementById("testsListContainer");
       if (allTests.length === 0) {
         testsContainer.innerHTML = `
@@ -349,7 +429,7 @@
                 <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-black">
                   #${index + 1}
                 </span>
-                <h3 class="text-base sm:text-lg font-extrabold text-white">${test.name}</h3>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHTML(test.name)}</h3>
               </div>
 
               <div class="flex items-center gap-2">
@@ -384,7 +464,7 @@
         `).join("");
       }
 
-      // 3. Render 4 Separate Team Boxes for Operatives
+      // 4. Render 4 Separate Team Boxes for Operatives
       const rosterBoxes = document.getElementById("teamRosterBoxes");
       rosterBoxes.innerHTML = teamKeys.map(key => {
         const t = CONFIG.TEAMS[key];
@@ -393,8 +473,8 @@
         const memberRows = teamMembers.length ? teamMembers.map(m => `
           <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-3 rounded-xl bg-[#140307]/80 border border-white/5 hover:border-white/15 transition">
             <div class="min-w-0 flex-1">
-              <div class="font-bold text-sm text-white truncate">${m.fullName}</div>
-              <div class="font-mono text-xs text-rose-300/70">${m.indexNumber}</div>
+              <div class="font-bold text-sm text-white truncate">${escapeHTML(m.fullName)}</div>
+              <div class="font-mono text-xs text-rose-300/70">${escapeHTML(m.indexNumber)}</div>
             </div>
 
             <div class="flex items-center gap-2">

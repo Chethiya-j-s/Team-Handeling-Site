@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Squad | Rota-Spark</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #07090e; color: #f8fafc; }
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col p-4">
+
+  <!-- Top Navbar -->
+  <nav class="max-w-4xl w-full mx-auto flex justify-between items-center py-3 px-4 glass rounded-2xl mb-6">
+    <span class="font-display font-black text-lg bg-gradient-to-r from-red-500 to-sky-400 bg-clip-text text-transparent">ROTA-SPARK</span>
+    <div class="flex items-center gap-3">
+      <a href="leaderboard.html" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/30 transition">
+        🏆 Live Leaderboard
+      </a>
+      <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-xs font-semibold transition">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Squad Pass Card -->
+  <main class="max-w-lg w-full mx-auto my-auto">
+    <div id="passCard" class="glass rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden shadow-2xl border-2">
+      <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Official Squad Pass</div>
+      <div id="teamIcon" class="text-6xl my-4">🕷️</div>
+      <h1 id="teamTitle" class="font-display text-2xl sm:text-3xl font-black uppercase tracking-wide">TEAM SPIDER-MAN</h1>
+      <p id="teamTagline" class="text-xs uppercase tracking-widest text-slate-400 mt-1">With Great Power</p>
+
+      <div class="my-6 p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">Operative:</span>
+          <span id="userName" class="font-bold text-white">-</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">Index ID:</span>
+          <span id="userIndex" class="font-mono font-bold text-sky-400">-</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-6">Take a screenshot of this pass for event check-in!</p>
+
+      <a href="leaderboard.html"
+        class="block w-full py-3.5 rounded-xl font-display font-bold text-xs tracking-wider uppercase bg-white text-slate-950 hover:bg-slate-200 transition">
+        Go to Live Leaderboard →
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const userRaw = localStorage.getItem("rotaspark_current_user");
+    if (!userRaw) {
+      window.location.href = "index.html";
+    }
+
+    const user = JSON.parse(userRaw);
+    const teamInfo = CONFIG.TEAMS[user.teamName] || CONFIG.TEAMS["Spider-Man"];
+
+    document.getElementById("userName").textContent = user.fullName;
+    document.getElementById("userIndex").textContent = user.indexNumber;
+    document.getElementById("teamTitle").textContent = teamInfo.name;
+    document.getElementById("teamTitle").style.color = teamInfo.color;
+    document.getElementById("teamTagline").textContent = teamInfo.tagline;
+    document.getElementById("teamIcon").textContent = teamInfo.icon;
+    
+    const card = document.getElementById("passCard");
+    card.style.borderColor = teamInfo.color;
+    card.style.boxShadow = `0 0 50px ${teamInfo.bgGlow}`;
+
+    if (user.isNew) {
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      user.isNew = false;
+      localStorage.setItem("rotaspark_current_user", JSON.stringify(user));
+    }
+
+    function logout() {
+      localStorage.removeItem("rotaspark_current_user");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>

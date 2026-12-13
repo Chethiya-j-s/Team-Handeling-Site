@@ -8,52 +8,66 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="config.js"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #07090e; color: #f8fafc; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #120206;
+      background-image: radial-gradient(circle at 50% 0%, rgba(190, 18, 60, 0.35) 0%, #120206 75%);
+      color: #fff1f2;
+    }
     .font-display { font-family: 'Orbitron', sans-serif; }
-    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+    .maroon-glass {
+      background: linear-gradient(145deg, rgba(44, 7, 17, 0.88), rgba(20, 3, 8, 0.94));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 228, 230, 0.16);
+    }
+    .shine-btn {
+      background: linear-gradient(135deg, #881337 0%, #e11d48 100%);
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 sm:p-6">
 
   <!-- Admin Login Gate -->
-  <div id="adminLoginGate" class="max-w-sm mx-auto mt-20 glass p-8 rounded-3xl text-center">
+  <div id="adminLoginGate" class="max-w-sm mx-auto mt-20 maroon-glass p-8 rounded-3xl text-center">
     <div class="text-3xl mb-3">🔐</div>
-    <h1 class="font-display text-xl font-black mb-2">ORGANIZER ACCESS</h1>
-    <p class="text-xs text-slate-400 mb-6">Enter admin password to manage scores and registrations.</p>
+    <h1 class="font-display text-xl font-black mb-2 bg-gradient-to-r from-white to-rose-300 bg-clip-text text-transparent">ORGANIZER ACCESS</h1>
+    <p class="text-xs text-rose-200/60 mb-6">Enter admin password to manage scores and registrations.</p>
     <form id="adminAuthForm" class="space-y-4">
       <input type="password" id="adminPassInput" placeholder="Admin Password" required
-        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-white focus:outline-none focus:border-red-500" />
-      <p id="authError" class="hidden text-xs text-red-400">Incorrect password!</p>
-      <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-500 transition">Unlock Dashboard</button>
+        class="w-full px-4 py-3 rounded-xl bg-[#1a040a] border border-rose-800/60 text-center text-white focus:outline-none focus:border-rose-400" />
+      <p id="authError" class="hidden text-xs text-rose-400">Incorrect password!</p>
+      <button type="submit" class="shine-btn w-full py-3 rounded-xl font-bold text-sm text-white hover:brightness-110 transition">Unlock Dashboard</button>
     </form>
-    <a href="index.html" class="inline-block mt-4 text-xs text-slate-500 hover:text-slate-300">← Back to Student Portal</a>
+    <a href="index.html" class="inline-block mt-4 text-xs text-rose-300/50 hover:text-rose-200">← Back to Student Portal</a>
   </div>
 
-  <!-- Admin Dashboard (Hidden until logged in) -->
+  <!-- Admin Dashboard -->
   <div id="adminDashboard" class="hidden max-w-5xl mx-auto">
-    <nav class="flex justify-between items-center py-3 px-5 glass rounded-2xl mb-8">
-      <span class="font-display font-black text-lg text-red-400">ROTA-SPARK ADMIN</span>
+    <nav class="flex justify-between items-center py-3.5 px-5 maroon-glass rounded-2xl mb-8">
+      <span class="font-display font-black text-lg bg-gradient-to-r from-rose-200 to-rose-400 bg-clip-text text-transparent">ROTA-SPARK ADMIN</span>
       <div class="flex gap-3 text-xs font-semibold">
-        <a href="leaderboard.html" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300">View Leaderboard</a>
-        <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">Lock</button>
+        <a href="leaderboard.html" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:bg-rose-500/30">View Leaderboard</a>
+        <button onclick="adminLogout()" class="px-3.5 py-1.5 rounded-xl bg-rose-950 border border-rose-800/50 text-rose-300/70 hover:text-white">Lock</button>
       </div>
     </nav>
 
     <!-- Points Controller -->
-    <h2 class="font-display text-lg font-bold mb-4">MANAGE TEAM SCORES</h2>
+    <h2 class="font-display text-lg font-bold mb-4 text-rose-100">MANAGE TEAM SCORES</h2>
     <div id="scoreControls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10"></div>
 
     <!-- All Registrations Table & Export -->
     <div class="flex justify-between items-center mb-4">
-      <h2 class="font-display text-lg font-bold">ALL REGISTRATIONS (<span id="totalCount">0</span>)</h2>
-      <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">
+      <h2 class="font-display text-lg font-bold text-rose-100">ALL REGISTRATIONS (<span id="totalCount">0</span>)</h2>
+      <button onclick="exportCSV()" class="shine-btn px-4 py-2 rounded-xl text-xs font-bold text-white hover:brightness-110">
         📥 Export CSV
       </button>
     </div>
 
-    <div class="glass rounded-2xl overflow-x-auto">
+    <div class="maroon-glass rounded-2xl overflow-x-auto">
       <table class="w-full text-left text-sm">
-        <thead class="bg-slate-900 text-xs uppercase text-slate-400">
+        <thead class="bg-[#24050e] text-xs uppercase text-rose-300/70 border-b border-rose-500/20">
           <tr>
             <th class="p-3.5">Time</th>
             <th class="p-3.5">Index</th>
@@ -61,7 +75,7 @@
             <th class="p-3.5">Assigned Team</th>
           </tr>
         </thead>
-        <tbody id="adminTableBody" class="divide-y divide-slate-800"></tbody>
+        <tbody id="adminTableBody" class="divide-y divide-rose-900/40"></tbody>
       </table>
     </div>
   </div>
@@ -114,36 +128,34 @@
     function renderAdminUI() {
       document.getElementById("totalCount").textContent = allMembers.length;
 
-      // Render Score Controls
       const controls = document.getElementById("scoreControls");
       controls.innerHTML = Object.keys(CONFIG.TEAMS).map(key => {
         const t = CONFIG.TEAMS[key];
         const count = allMembers.filter(m => m.teamName === key).length;
         return `
-          <div class="glass p-5 rounded-2xl border-t-4" style="border-top-color: ${t.color}">
+          <div class="maroon-glass p-5 rounded-2xl border-t-4" style="border-top-color: ${t.color}">
             <div class="flex justify-between items-center mb-2">
-              <span class="text-2xl">${t.icon}</span>
-              <span class="text-xs text-slate-400">${count} members</span>
+              <img src="${t.image}" alt="${t.shortName}" class="w-10 h-10 rounded-xl object-cover border" style="border-color: ${t.color}" onerror="this.outerHTML='<span class=\\'text-2xl\\'>${t.icon}</span>'" />
+              <span class="text-xs text-rose-200/60">${count} members</span>
             </div>
             <h3 class="font-bold text-sm" style="color: ${t.color}">${t.shortName}</h3>
-            <div class="font-display text-3xl font-black my-3">${currentScores[key] || 0} <span class="text-xs font-normal text-slate-400">pts</span></div>
+            <div class="font-display text-3xl font-black my-3 text-white">${currentScores[key] || 0} <span class="text-xs font-normal text-rose-300/60">pts</span></div>
             <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-              <button onclick="updatePoints('${key}', 10)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">+10</button>
-              <button onclick="updatePoints('${key}', 50)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">+50</button>
-              <button onclick="updatePoints('${key}', -10)" class="py-2 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30">-10</button>
+              <button onclick="updatePoints('${key}', 10)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30">+10</button>
+              <button onclick="updatePoints('${key}', 50)" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30">+50</button>
+              <button onclick="updatePoints('${key}', -10)" class="py-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30">-10</button>
             </div>
           </div>
         `;
       }).join("");
 
-      // Render Table
       const tbody = document.getElementById("adminTableBody");
       tbody.innerHTML = [...allMembers].reverse().map(m => `
-        <tr>
-          <td class="p-3.5 text-xs text-slate-400">${m.timestamp || "-"}</td>
-          <td class="p-3.5 font-mono text-xs text-sky-400">${m.indexNumber}</td>
-          <td class="p-3.5 font-medium">${m.fullName}</td>
-          <td class="p-3.5 font-bold">${m.teamName}</td>
+        <tr class="hover:bg-rose-950/30 transition">
+          <td class="p-3.5 text-xs text-rose-300/60">${m.timestamp || "-"}</td>
+          <td class="p-3.5 font-mono text-xs text-rose-300">${m.indexNumber}</td>
+          <td class="p-3.5 font-medium text-rose-50">${m.fullName}</td>
+          <td class="p-3.5 font-bold text-white">${m.teamName}</td>
         </tr>
       `).join("");
     }

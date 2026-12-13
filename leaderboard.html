@@ -3,70 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Leaderboard | Rota-Spark</title>
+  <title>ROTA SPARK '27 | Leaderboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="config.js"></script>
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #120206;
-      background-image: radial-gradient(ellipse at top, rgba(190, 18, 60, 0.35) 0%, #120206 70%);
-      color: #fff1f2;
+      font-family: 'Inter', sans-serif;
+      background-color: #160509;
+      color: #f8fafc;
     }
-    .font-display { font-family: 'Orbitron', sans-serif; }
-    .maroon-glass {
-      background: linear-gradient(145deg, rgba(44, 7, 17, 0.85), rgba(20, 3, 8, 0.92));
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(244, 63, 94, 0.25);
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 228, 230, 0.15);
+    .hero-header {
+      background: linear-gradient(180deg, #3b0a16 0%, #24060d 100%);
+      border-bottom: 1px solid rgba(244, 63, 94, 0.18);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .maroon-card {
+      background: linear-gradient(145deg, #2b0912 0%, #1f060c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .maroon-card:hover {
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .champion-card {
+      background: linear-gradient(145deg, #360b16 0%, #24070e 100%);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(250, 204, 21, 0.15);
     }
   </style>
 </head>
-<body class="min-h-screen p-4 sm:p-6">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <nav class="max-w-5xl mx-auto flex justify-between items-center py-3.5 px-5 maroon-glass rounded-2xl mb-8">
-    <a href="index.html" class="font-display font-black text-lg bg-gradient-to-r from-rose-200 via-rose-400 to-amber-200 bg-clip-text text-transparent">ROTA-SPARK</a>
-    <div class="flex gap-3 text-xs font-semibold">
-      <a href="squad.html" class="px-3.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-700/50 hover:border-rose-400 text-rose-100 transition">My Pass</a>
-      <a href="admin.html" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-800 to-rose-600 text-white shadow-[0_0_15px_rgba(225,29,72,0.4)] hover:brightness-110 transition">Admin</a>
-    </div>
-  </nav>
-
-  <main class="max-w-4xl mx-auto">
-    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-widest text-rose-400 animate-pulse">● Live Standings</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-black mt-1 bg-gradient-to-r from-white via-rose-100 to-rose-300 bg-clip-text text-transparent">SQUAD LEADERBOARD</h1>
+  <!-- Top Navigation Bar -->
+  <div class="bg-[#1a0409]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center text-xs font-medium">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="text-rose-200/80 hover:text-white transition">← Register / Login</a>
+        <a href="squad.html" class="text-rose-200/80 hover:text-white transition">My Squad Pass</a>
       </div>
-      <button onclick="loadLeaderboard()" class="px-4 py-2.5 rounded-xl maroon-glass text-xs font-bold text-rose-200 hover:border-rose-400 transition">
-        🔄 Refresh Scores
-      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="loadLeaderboard()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-rose-100 border border-white/10 transition">
+          🔄 Refresh
+        </button>
+        <a href="admin.html" class="px-3 py-1.5 rounded-lg bg-rose-900/50 hover:bg-rose-800/70 text-rose-200 border border-rose-500/30 transition">
+          Admin
+        </a>
+      </div>
     </div>
+  </div>
 
-    <!-- Leaderboard Cards -->
-    <div id="leaderboardList" class="space-y-4">
-      <div class="text-center py-12 text-rose-300/60">Loading live standings...</div>
-    </div>
+  <!-- Hero Title Banner (Exact Screenshot Match) -->
+  <header class="hero-header py-14 px-4 text-center">
+    <p class="text-[11px] sm:text-xs font-semibold tracking-[0.28em] text-rose-200/70 uppercase mb-3">
+      ROTARACT CLUB OF UNIVERSITY OF MORATUWA
+    </p>
+    <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-wide text-white mb-4">
+      ROTA SPARK '27
+    </h1>
+    <p class="text-[11px] sm:text-xs font-medium tracking-[0.25em] text-rose-200/50 uppercase">
+      ONE SPARK. FOUR TEAMS. ONE CHAMPION.
+    </p>
+  </header>
 
-    <!-- Roster Section -->
-    <div class="mt-12">
-      <h2 class="font-display text-lg font-bold mb-4 text-rose-200">RECENTLY JOINED OPERATIVES</h2>
-      <div class="maroon-glass rounded-2xl overflow-hidden">
+  <!-- Main Content Container -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-10 space-y-12 flex-1">
+
+    <!-- Section 1: Overall Champions -->
+    <section>
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="text-lg">🏆</span>
+        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Overall Champions</h2>
+      </div>
+
+      <!-- 1st Place Champion Big Card -->
+      <div id="championContainer" class="mb-4">
+        <div class="champion-card rounded-2xl p-8 text-center">
+          <div class="text-3xl mb-2">👑</div>
+          <p class="text-[10px] font-bold tracking-[0.25em] text-rose-200/60 uppercase mb-2">ROTA SPARK '27 CHAMPION</p>
+          <h3 id="champName" class="text-2xl sm:text-3xl font-black tracking-wide text-amber-400 uppercase mb-2">LOADING...</h3>
+          <p id="champPoints" class="text-sm sm:text-base font-bold text-white tracking-wider">0 POINTS</p>
+        </div>
+      </div>
+
+      <!-- 2nd, 3rd, 4th Place Grid -->
+      <div id="runnerUpsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Section 2: Team Standings (2x2 Artwork Cards) -->
+    <section>
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="text-lg">🔥</span>
+        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Team Standings</h2>
+      </div>
+
+      <div id="teamStandingsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Section 3: Live Operative Roster -->
+    <section>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-base font-bold text-rose-100">Registered Operatives (<span id="totalOperatives">0</span>)</h2>
+        <span class="text-xs text-rose-300/50">Auto-updates every 15s</span>
+      </div>
+      <div class="maroon-card rounded-2xl overflow-hidden">
         <table class="w-full text-left text-sm">
-          <thead class="bg-[#24050e] text-xs uppercase text-rose-300/70 border-b border-rose-500/20">
+          <thead class="bg-black/30 text-[11px] uppercase tracking-wider text-rose-200/60 border-b border-white/10">
             <tr>
-              <th class="p-3.5">Index</th>
-              <th class="p-3.5">Name</th>
+              <th class="p-3.5">Index ID</th>
+              <th class="p-3.5">Full Name</th>
               <th class="p-3.5">Squad</th>
             </tr>
           </thead>
-          <tbody id="rosterBody" class="divide-y divide-rose-900/40"></tbody>
+          <tbody id="rosterBody" class="divide-y divide-white/5"></tbody>
         </table>
       </div>
-    </div>
+    </section>
+
   </main>
+
+  <footer class="text-center text-xs text-rose-200/30 py-6 border-t border-white/5">
+    Rotaract Club of University of Moratuwa • Rota Spark '27
+  </footer>
 
   <script>
     async function loadLeaderboard() {
@@ -87,46 +150,81 @@
         members = JSON.parse(localStorage.getItem("rotaspark_local_db") || "[]");
       }
 
+      // Rank teams by points (highest first)
       const ranked = Object.keys(CONFIG.TEAMS).map(key => {
         const count = members.filter(m => m.teamName === key).length;
         return { key, ...CONFIG.TEAMS[key], points: scores[key] || 0, memberCount: count };
       }).sort((a, b) => b.points - a.points);
 
-      const container = document.getElementById("leaderboardList");
-      container.innerHTML = ranked.map((team, idx) => `
-        <div class="maroon-glass p-5 rounded-2xl flex items-center justify-between border-l-4 transition hover:scale-[1.01] hover:border-rose-400/50" style="border-left-color: ${team.color}">
-          <div class="flex items-center gap-4">
-            <div class="font-display text-2xl font-black w-8 text-rose-300/60">#${idx + 1}</div>
-            <img src="${team.image}" alt="${team.shortName}" class="w-12 h-12 rounded-xl object-cover border shadow-md" style="border-color: ${team.color}" onerror="this.outerHTML='<span class=\\'text-3xl\\'>${team.icon}</span>'" />
-            <div>
-              <h3 class="font-display font-bold text-lg" style="color: ${team.color}">${team.name}</h3>
-              <p class="text-xs text-rose-200/60">${team.memberCount} Members • ${team.tagline}</p>
-            </div>
+      // 1. Render 1st Place Champion
+      const champ = ranked[0];
+      document.getElementById("champName").textContent = champ.shortName.toUpperCase();
+      document.getElementById("champName").style.color = champ.color;
+      document.getElementById("champPoints").textContent = `${champ.points} POINTS`;
+
+      // 2. Render 2nd, 3rd, 4th Places
+      const placeLabels = ["2nd Place", "3rd Place", "4th Place"];
+      const medalColors = ["🥈", "🥉", "🏅"];
+      const runnerUps = ranked.slice(1, 4);
+
+      document.getElementById("runnerUpsContainer").innerHTML = runnerUps.map((team, idx) => `
+        <div class="maroon-card rounded-2xl p-5 text-center">
+          <div class="text-xl mb-2">${medalColors[idx]}</div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider mb-1" style="color: ${team.color}">
+            ${team.shortName}
+          </h4>
+          <p class="text-[11px] text-rose-200/50 mb-1">${placeLabels[idx]}</p>
+          <p class="text-xs font-semibold text-rose-100/90">${team.points} points</p>
+        </div>
+      `).join("");
+
+      // 3. Render 2x2 Team Standings Cards with Character Artwork Banner
+      document.getElementById("teamStandingsGrid").innerHTML = ranked.map((team, idx) => `
+        <div class="maroon-card rounded-2xl overflow-hidden border-2 transition hover:scale-[1.01]" style="border-color: ${team.color}">
+          <!-- Character Banner Image -->
+          <div class="relative h-36 sm:h-40 w-full bg-black/50 overflow-hidden">
+            <img src="${team.image}" alt="${team.shortName}"
+              class="w-full h-full object-cover object-center"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-full h-full items-center justify-center text-5xl bg-black/40">${team.icon}</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1f060c] via-transparent to-transparent"></div>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-black uppercase bg-black/70 text-white border border-white/15">
+              #${idx + 1} Rank
+            </span>
           </div>
-          <div class="text-right">
-            <div class="font-display text-2xl sm:text-3xl font-black text-white drop-shadow-[0_0_10px_rgba(244,63,94,0.35)]">${team.points}</div>
-            <div class="text-[10px] uppercase tracking-widest text-rose-300/60">POINTS</div>
+
+          <!-- Card Footer Details -->
+          <div class="p-4 flex justify-between items-center">
+            <div>
+              <h3 class="font-extrabold text-base uppercase tracking-wide" style="color: ${team.color}">${team.shortName}</h3>
+              <p class="text-xs text-rose-200/60 mt-0.5">${team.memberCount} Operatives • ${team.tagline}</p>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-black text-white">${team.points}</div>
+              <div class="text-[10px] uppercase tracking-widest text-rose-200/50">PTS</div>
+            </div>
           </div>
         </div>
       `).join("");
 
+      // 4. Render Registered Operatives Roster
+      document.getElementById("totalOperatives").textContent = members.length;
       const rosterBody = document.getElementById("rosterBody");
-      const recent = [...members].reverse().slice(0, 15);
+      const recent = [...members].reverse().slice(0, 20);
       rosterBody.innerHTML = recent.length ? recent.map(m => {
         const t = CONFIG.TEAMS[m.teamName] || CONFIG.TEAMS["Spider-Man"];
         return `
-          <tr class="hover:bg-rose-950/30 transition">
+          <tr class="hover:bg-white/[0.02] transition">
             <td class="p-3.5 font-mono text-xs text-rose-300">${m.indexNumber}</td>
-            <td class="p-3.5 font-medium text-rose-50">${m.fullName}</td>
+            <td class="p-3.5 font-medium text-white">${m.fullName}</td>
             <td class="p-3.5">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${t.badgeClass}">
-                <img src="${t.image}" class="w-4 h-4 rounded-full object-cover" onerror="this.style.display='none'" />
                 ${t.shortName}
               </span>
             </td>
           </tr>
         `;
-      }).join("") : `<tr><td colspan="3" class="p-6 text-center text-rose-300/40">No registrations yet.</td></tr>`;
+      }).join("") : `<tr><td colspan="3" class="p-6 text-center text-rose-200/40">No operatives registered yet.</td></tr>`;
     }
 
     loadLeaderboard();

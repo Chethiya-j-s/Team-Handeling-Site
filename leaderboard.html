@@ -38,7 +38,7 @@
 
   <!-- Top Navigation Bar -->
   <div class="bg-[#1a0409]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center text-xs font-medium">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center text-xs font-medium">
       <div class="flex items-center gap-4">
         <a href="index.html" class="text-rose-200/80 hover:text-white transition">← Register / Login</a>
         <a href="squad.html" class="text-rose-200/80 hover:text-white transition">My Squad Pass</a>
@@ -54,7 +54,7 @@
     </div>
   </div>
 
-  <!-- Hero Title Banner (Exact Screenshot Match) -->
+  <!-- Hero Title Banner -->
   <header class="hero-header py-14 px-4 text-center">
     <p class="text-[11px] sm:text-xs font-semibold tracking-[0.28em] text-rose-200/70 uppercase mb-3">
       ROTARACT CLUB OF UNIVERSITY OF MORATUWA
@@ -67,57 +67,53 @@
     </p>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-4xl w-full mx-auto px-4 py-10 space-y-12 flex-1">
+  <!-- Main Content Container (Expanded to max-w-6xl) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-14 flex-1">
 
     <!-- Section 1: Overall Champions -->
     <section>
       <div class="flex items-center gap-2.5 mb-5">
-        <span class="text-lg">🏆</span>
-        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Overall Champions</h2>
+        <span class="text-xl">🏆</span>
+        <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Overall Champions</h2>
       </div>
 
       <!-- 1st Place Champion Big Card -->
-      <div id="championContainer" class="mb-4">
-        <div class="champion-card rounded-2xl p-8 text-center">
-          <div class="text-3xl mb-2">👑</div>
-          <p class="text-[10px] font-bold tracking-[0.25em] text-rose-200/60 uppercase mb-2">ROTA SPARK '27 CHAMPION</p>
-          <h3 id="champName" class="text-2xl sm:text-3xl font-black tracking-wide text-amber-400 uppercase mb-2">LOADING...</h3>
-          <p id="champPoints" class="text-sm sm:text-base font-bold text-white tracking-wider">0 POINTS</p>
+      <div id="championContainer" class="mb-5">
+        <div class="champion-card rounded-2xl p-9 text-center">
+          <div class="text-4xl mb-2">👑</div>
+          <p class="text-[11px] font-bold tracking-[0.25em] text-rose-200/60 uppercase mb-2">ROTA SPARK '27 CHAMPION</p>
+          <h3 id="champName" class="text-3xl sm:text-4xl font-black tracking-wide text-amber-400 uppercase mb-2">LOADING...</h3>
+          <p id="champPoints" class="text-base sm:text-lg font-bold text-white tracking-wider">0 POINTS</p>
         </div>
       </div>
 
       <!-- 2nd, 3rd, 4th Place Grid -->
-      <div id="runnerUpsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Populated dynamically via JS -->
-      </div>
+      <div id="runnerUpsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- Section 2: Team Standings (2x2 Artwork Cards) -->
+    <!-- Section 2: Team Standings (Expanded Large 2x2 Artwork Cards) -->
     <section>
-      <div class="flex items-center gap-2.5 mb-5">
-        <span class="text-lg">🔥</span>
-        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Team Standings</h2>
+      <div class="flex items-center gap-2.5 mb-6">
+        <span class="text-xl">🔥</span>
+        <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Team Standings</h2>
       </div>
 
-      <div id="teamStandingsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <!-- Populated dynamically via JS -->
-      </div>
+      <div id="teamStandingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
     </section>
 
     <!-- Section 3: Live Operative Roster -->
     <section>
       <div class="flex justify-between items-center mb-4">
-        <h2 class="text-base font-bold text-rose-100">Registered Operatives (<span id="totalOperatives">0</span>)</h2>
+        <h2 class="text-lg font-bold text-rose-100">Registered Operatives (<span id="totalOperatives">0</span>)</h2>
         <span class="text-xs text-rose-300/50">Auto-updates every 15s</span>
       </div>
       <div class="maroon-card rounded-2xl overflow-hidden">
         <table class="w-full text-left text-sm">
           <thead class="bg-black/30 text-[11px] uppercase tracking-wider text-rose-200/60 border-b border-white/10">
             <tr>
-              <th class="p-3.5">Index ID</th>
-              <th class="p-3.5">Full Name</th>
-              <th class="p-3.5">Squad</th>
+              <th class="p-4">Index ID</th>
+              <th class="p-4">Full Name</th>
+              <th class="p-4">Squad</th>
             </tr>
           </thead>
           <tbody id="rosterBody" class="divide-y divide-white/5"></tbody>
@@ -150,64 +146,63 @@
         members = JSON.parse(localStorage.getItem("rotaspark_local_db") || "[]");
       }
 
-      // Rank teams by points (highest first)
       const ranked = Object.keys(CONFIG.TEAMS).map(key => {
         const count = members.filter(m => m.teamName === key).length;
         return { key, ...CONFIG.TEAMS[key], points: scores[key] || 0, memberCount: count };
       }).sort((a, b) => b.points - a.points);
 
-      // 1. Render 1st Place Champion
+      // 1. 1st Place Champion
       const champ = ranked[0];
       document.getElementById("champName").textContent = champ.shortName.toUpperCase();
       document.getElementById("champName").style.color = champ.color;
       document.getElementById("champPoints").textContent = `${champ.points} POINTS`;
 
-      // 2. Render 2nd, 3rd, 4th Places
+      // 2. 2nd, 3rd, 4th Places
       const placeLabels = ["2nd Place", "3rd Place", "4th Place"];
       const medalColors = ["🥈", "🥉", "🏅"];
       const runnerUps = ranked.slice(1, 4);
 
       document.getElementById("runnerUpsContainer").innerHTML = runnerUps.map((team, idx) => `
-        <div class="maroon-card rounded-2xl p-5 text-center">
-          <div class="text-xl mb-2">${medalColors[idx]}</div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider mb-1" style="color: ${team.color}">
+        <div class="maroon-card rounded-2xl p-6 text-center">
+          <div class="text-2xl mb-2">${medalColors[idx]}</div>
+          <h4 class="text-sm font-extrabold uppercase tracking-wider mb-1" style="color: ${team.color}">
             ${team.shortName}
           </h4>
-          <p class="text-[11px] text-rose-200/50 mb-1">${placeLabels[idx]}</p>
-          <p class="text-xs font-semibold text-rose-100/90">${team.points} points</p>
+          <p class="text-xs text-rose-200/50 mb-1">${placeLabels[idx]}</p>
+          <p class="text-sm font-bold text-rose-100/90">${team.points} points</p>
         </div>
       `).join("");
 
-      // 3. Render 2x2 Team Standings Cards with Character Artwork Banner
+      // 3. Large 2x2 Team Standings Cards
       document.getElementById("teamStandingsGrid").innerHTML = ranked.map((team, idx) => `
-        <div class="maroon-card rounded-2xl overflow-hidden border-2 transition hover:scale-[1.01]" style="border-color: ${team.color}">
-          <!-- Character Banner Image -->
-          <div class="relative h-36 sm:h-40 w-full bg-black/50 overflow-hidden">
+        <div class="maroon-card rounded-3xl overflow-hidden border-2 transition hover:scale-[1.015] shadow-2xl" style="border-color: ${team.color}">
+          <!-- Larger Character Artwork Banner -->
+          <div class="relative h-56 sm:h-64 w-full bg-black/50 overflow-hidden">
             <img src="${team.image}" alt="${team.shortName}"
-                        class="w-full h-full object-cover object-top"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="hidden w-full h-full items-center justify-center text-5xl bg-black/40">${team.icon}</div>
-            <div class="absolute inset-0 bg-gradient-to-t from-[#1f060c] via-transparent to-transparent"></div>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-black uppercase bg-black/70 text-white border border-white/15">
+              class="w-full h-full object-cover object-top"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-full h-full items-center justify-center text-6xl bg-black/40">${team.icon}</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1f060c] via-[#1f060c]/20 to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1.5 rounded-lg text-xs font-black uppercase bg-black/75 text-white border border-white/15 backdrop-blur-sm">
               #${idx + 1} Rank
             </span>
           </div>
 
-          <!-- Card Footer Details -->
-          <div class="p-4 flex justify-between items-center">
+          <!-- Larger Card Footer Details -->
+          <div class="p-6 flex justify-between items-center">
             <div>
-              <h3 class="font-extrabold text-base uppercase tracking-wide" style="color: ${team.color}">${team.shortName}</h3>
-              <p class="text-xs text-rose-200/60 mt-0.5">${team.memberCount} Operatives • ${team.tagline}</p>
+              <h3 class="font-black text-xl sm:text-2xl uppercase tracking-wide" style="color: ${team.color}">${team.shortName}</h3>
+              <p class="text-sm text-rose-200/60 mt-1">${team.memberCount} Operatives • ${team.tagline}</p>
             </div>
             <div class="text-right">
-              <div class="text-2xl font-black text-white">${team.points}</div>
-              <div class="text-[10px] uppercase tracking-widest text-rose-200/50">PTS</div>
+              <div class="text-3xl sm:text-4xl font-black text-white">${team.points}</div>
+              <div class="text-xs font-bold uppercase tracking-widest text-rose-200/50">PTS</div>
             </div>
           </div>
         </div>
       `).join("");
 
-      // 4. Render Registered Operatives Roster
+      // 4. Registered Operatives Roster
       document.getElementById("totalOperatives").textContent = members.length;
       const rosterBody = document.getElementById("rosterBody");
       const recent = [...members].reverse().slice(0, 20);
@@ -215,10 +210,10 @@
         const t = CONFIG.TEAMS[m.teamName] || CONFIG.TEAMS["Spider-Man"];
         return `
           <tr class="hover:bg-white/[0.02] transition">
-            <td class="p-3.5 font-mono text-xs text-rose-300">${m.indexNumber}</td>
-            <td class="p-3.5 font-medium text-white">${m.fullName}</td>
-            <td class="p-3.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${t.badgeClass}">
+            <td class="p-4 font-mono text-xs text-rose-300">${m.indexNumber}</td>
+            <td class="p-4 font-medium text-white">${m.fullName}</td>
+            <td class="p-4">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${t.badgeClass}">
                 ${t.shortName}
               </span>
             </td>

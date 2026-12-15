@@ -52,3 +52,33 @@
 ├── admin.html          # Password-protected organizer dashboard
 ├── config.js           # Central configuration (API URL, Admin Password, Team Themes)
 └── README.md           # Project documentation
+```
+
+---
+
+## 🛠️ Tech Stack
+
+* **Frontend:** HTML5, Tailwind CSS (CDN), Vanilla JavaScript
+* **Animations & UI:** Custom CSS 3D Transforms, Canvas Confetti
+* **Backend & Database:** Google Apps Script (Web App) + Google Sheets (`Registrations`, `Scores`, `Tests` tabs)
+* **Hosting:** Cloudflare Pages / GitHub Pages
+
+---
+
+## 🚀 Setup & Deployment
+
+1. **Configure Google Sheets Backend:**
+   * Create a Google Sheet with a `Registrations` tab (`Timestamp`, `Full Name`, `Index Number`, `Team`).
+   * Open **Extensions → Apps Script**, paste the backend script, and deploy it as a **Web App** (*Execute as: Me*, *Who has access: Anyone*).
+2. **Update `config.js`:**
+   * Paste your deployed Google Apps Script Web App URL into `GOOGLE_SCRIPT_URL`.
+   * Set your desired organizer password in `ADMIN_PASSWORD`.
+   * Ensure team character artwork paths in `TEAMS` match your repository assets.
+3. **Deploy Frontend:**
+   * Push the repository to GitHub and connect it to **Cloudflare Pages** or **GitHub Pages** for instant static hosting.
+
+---
+
+## 🤝 Credits
+
+Developed for the **Rotaract Club of University of Moratuwa** — *ROTA SPARK '27*.

@@ -1,0 +1,248 @@
+// Backend Script for Team Handling Web App
+/* Configure Google Sheets Backend:
+            Create a Google Sheet with a Registrations tab (Timestamp, Full Name, Index Number, Team).
+            Open Extensions → Apps Script, paste the backend script, and deploy it as a Web App (Execute as: Me, Who has access: Anyone).*/
+
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var regSheet = ss.getSheetByName("Registrations") || ss.getSheets()[0];
+  var scoreSheet = ss.getSheetByName("Scores");
+  var testsSheet = ss.getSheetByName("Tests");
+  var notesSheet = ss.getSheetByName("Notes");
+  
+  // 1. Get Members
+  var regData = regSheet.getDataRange().getValues();
+  var members = [];
+  for (var i = 1; i < regData.length; i++) {
+    members.push({
+      timestamp: regData[i][0],
+      fullName: regData[i][1],
+      indexNumber: regData[i][2],
+      teamName: regData[i][3]
+    });
+  }
+
+  // 2. Get Total Scores
+  var scores = { "Spider-Man": 0, "Green Goblin": 0, "Venom": 0, "Doctor Octopus": 0 };
+  if (scoreSheet) {
+    var sData = scoreSheet.getDataRange().getValues();
+    for (var j = 1; j < sData.length; j++) {
+      if (scores.hasOwnProperty(sData[j][0])) {
+        scores[sData[j][0]] = Number(sData[j][1]) || 0;
+      }
+    }
+  }
+
+  // 3. Get Individual Tests & Marks
+  var tests = [];
+  if (testsSheet) {
+    var tData = testsSheet.getDataRange().getValues();
+    for (var k = 1; k < tData.length; k++) {
+      tests.push({
+        id: tData[k][0].toString(),
+        name: tData[k][1],
+        scores: {
+          "Spider-Man": Number(tData[k][2]) || 0,
+          "Green Goblin": Number(tData[k][3]) || 0,
+          "Venom": Number(tData[k][4]) || 0,
+          "Doctor Octopus": Number(tData[k][5]) || 0
+        }
+      });
+    }
+  }
+
+  // 4. Get Admin Notes
+  var notes = [];
+  if (notesSheet) {
+    var nData = notesSheet.getDataRange().getValues();
+    for (var n = 1; n < nData.length; n++) {
+      notes.push({
+        id: nData[n][0].toString(),
+        timestamp: nData[n][1],
+        text: nData[n][2]
+      });
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "success",
+    members: members,
+    scores: scores,
+    tests: tests,
+    notes: notes
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function recalculateTotals(ss) {
+  var testsSheet = ss.getSheetByName("Tests");
+  var scoreSheet = ss.getSheetByName("Scores");
+  if (!scoreSheet) {
+    scoreSheet = ss.insertSheet("Scores");
+    scoreSheet.appendRow(["Team", "Points"]);
+    scoreSheet.appendRow(["Spider-Man", 0]);
+    scoreSheet.appendRow(["Green Goblin", 0]);
+    scoreSheet.appendRow(["Venom", 0]);
+    scoreSheet.appendRow(["Doctor Octopus", 0]);
+  }
+
+  var totals = { "Spider-Man": 0, "Green Goblin": 0, "Venom": 0, "Doctor Octopus": 0 };
+  if (testsSheet) {
+    var tData = testsSheet.getDataRange().getValues();
+    for (var i = 1; i < tData.length; i++) {
+      totals["Spider-Man"] += Number(tData[i][2]) || 0;
+      totals["Green Goblin"] += Number(tData[i][3]) || 0;
+      totals["Venom"] += Number(tData[i][4]) || 0;
+      totals["Doctor Octopus"] += Number(tData[i][5]) || 0;
+    }
+  }
+
+  var sData = scoreSheet.getDataRange().getValues();
+  for (var j = 1; j < sData.length; j++) {
+    var team = sData[j][0];
+    if (totals.hasOwnProperty(team)) {
+      scoreSheet.getRange(j + 1, 2).setValue(totals[team]);
+    }
+  }
+  return totals;
+}
+
+function getOrCreateTestsSheet(ss) {
+  var testsSheet = ss.getSheetByName("Tests");
+  if (!testsSheet) {
+    testsSheet = ss.insertSheet("Tests");
+    testsSheet.appendRow(["Test ID", "Test Name", "Spider-Man", "Green Goblin", "Venom", "Doctor Octopus"]);
+  }
+  return testsSheet;
+}
+
+function getOrCreateNotesSheet(ss) {
+  var notesSheet = ss.getSheetByName("Notes");
+  if (!notesSheet) {
+    notesSheet = ss.insertSheet("Notes");
+    notesSheet.appendRow(["Note ID", "Timestamp", "Note Content"]);
+  }
+  return notesSheet;
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  var regSheet = ss.getSheetByName("Registrations") || ss.getSheets()[0];
+
+  // Action 1: Add Admin Note
+  if (data.action === "addNote") {
+    var notesSheet = getOrCreateNotesSheet(ss);
+    notesSheet.appendRow([data.noteId, data.timestamp, data.text]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Action 2: Delete Admin Note
+  if (data.action === "deleteNote") {
+    var notesSheet = getOrCreateNotesSheet(ss);
+    var nData = notesSheet.getDataRange().getValues();
+    for (var n = 1; n < nData.length; n++) {
+      if (nData[n][0].toString() === data.noteId.toString()) {
+        notesSheet.deleteRow(n + 1);
+        break;
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Action 3: Add New Test
+  if (data.action === "addTest") {
+    var testsSheet = getOrCreateTestsSheet(ss);
+    testsSheet.appendRow([data.testId, data.testName, 0, 0, 0, 0]);
+    var totals = recalculateTotals(ss);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", totals: totals })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Action 4: Save Marks for a Specific Test
+  if (data.action === "saveTestScores") {
+    var testsSheet = getOrCreateTestsSheet(ss);
+    var tData = testsSheet.getDataRange().getValues();
+    for (var i = 1; i < tData.length; i++) {
+      if (tData[i][0].toString() === data.testId.toString()) {
+        testsSheet.getRange(i + 1, 3).setValue(Number(data.scores["Spider-Man"]) || 0);
+        testsSheet.getRange(i + 1, 4).setValue(Number(data.scores["Green Goblin"]) || 0);
+        testsSheet.getRange(i + 1, 5).setValue(Number(data.scores["Venom"]) || 0);
+        testsSheet.getRange(i + 1, 6).setValue(Number(data.scores["Doctor Octopus"]) || 0);
+        break;
+      }
+    }
+    var totals = recalculateTotals(ss);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", totals: totals })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Action 5: Delete a Test
+  if (data.action === "deleteTest") {
+    var testsSheet = getOrCreateTestsSheet(ss);
+    var tData = testsSheet.getDataRange().getValues();
+    for (var i = 1; i < tData.length; i++) {
+      if (tData[i][0].toString() === data.testId.toString()) {
+        testsSheet.deleteRow(i + 1);
+        break;
+      }
+    }
+    var totals = recalculateTotals(ss);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", totals: totals })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Action 6: Change a Student's Team
+  if (data.action === "changeTeam") {
+    var rows = regSheet.getDataRange().getValues();
+    for (var r = 1; r < rows.length; r++) {
+      if (rows[r][2].toString().toUpperCase() === data.indexNumber.toUpperCase()) {
+        regSheet.getRange(r + 1, 4).setValue(data.newTeam);
+        return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+  }
+
+  // Action 7: Delete a Student
+  if (data.action === "deleteMember") {
+    var delRows = regSheet.getDataRange().getValues();
+    for (var d = 1; d < delRows.length; d++) {
+      if (delRows[d][2].toString().toUpperCase() === data.indexNumber.toUpperCase()) {
+        regSheet.deleteRow(d + 1);
+        return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+  }
+
+  // Action 8: New Student Registration
+  var existingData = regSheet.getDataRange().getValues();
+  for (var i = 1; i < existingData.length; i++) {
+    if (existingData[i][2].toString().toUpperCase() === data.indexNumber.toUpperCase()) {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "duplicate",
+        fullName: existingData[i][1],
+        indexNumber: existingData[i][2],
+        teamName: existingData[i][3]
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
+  var counts = { "Spider-Man": 0, "Green Goblin": 0, "Venom": 0, "Doctor Octopus": 0 };
+  for (var j = 1; j < existingData.length; j++) {
+    var t = existingData[j][3];
+    if (counts.hasOwnProperty(t)) counts[t]++;
+  }
+
+  var minCount = Math.min(counts["Spider-Man"], counts["Green Goblin"], counts["Venom"], counts["Doctor Octopus"]);
+  var eligible = Object.keys(counts).filter(function(team) { return counts[team] === minCount; });
+  var chosenTeam = eligible[Math.floor(Math.random() * eligible.length)];
+
+  regSheet.appendRow([
+    new Date().toLocaleString("en-GB", { timeZone: "Asia/Colombo" }),
+    data.fullName,
+    data.indexNumber.toUpperCase(),
+    chosenTeam
+  ]);
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "success",
+    teamName: chosenTeam
+  })).setMimeType(ContentService.MimeType.JSON);
+}

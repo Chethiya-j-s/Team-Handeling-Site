@@ -57,5 +57,5 @@ const CONFIG = {
 };
 
 function isValidIndex(idx) {
-  return /^26[01]\d{3}[A-Z]$/.test(idx.trim().toUpperCase());
+  return /^26[012]\d{3}[A-Z]$/.test(idx.trim().toUpperCase());
 }
